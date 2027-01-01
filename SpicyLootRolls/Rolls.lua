@@ -458,6 +458,18 @@ function rolls.nextRound(r, after)
     if tier == after then seen = true end
   end
 end
+-- Did anyone roll for this tier or a higher one (popup or chat)? Then the lower tiers can't win,
+-- so the automatic rounds stop there.
+function rolls.tierHasRolls(r, tier)
+  local rank = rules.TIER_RANK[tier]
+  if not r or not rank then return false end
+  for guid in pairs(r.rolls) do
+    local a = r.answers[guid]
+    local ar = a and rules.TIER_RANK[a.tier]
+    if ar and ar <= rank then return true end
+  end
+  return false
+end
 function rolls.stopAuto()
   if rolls.current then rolls.current.auto = false; core.fire("roll") end
 end
@@ -488,6 +500,7 @@ function rolls.startRound(tier, auto)
   local r = rolls.current
   if not r or not rules.TIER_RANK[tier] then return end
   if not auto then r.auto = false end
+  r.autoStopped = nil
   if r.round then r.rounds[r.round] = "done" end
   r.round, r.rounds[tier] = tier, "open"
   local secs = core.db.profile.roundSeconds
@@ -502,13 +515,16 @@ function rolls.startRound(tier, auto)
   core.fire("roll")
 end
 
--- End the open round; with the automatic rounds on, the next one starts
+-- End the open round; with the automatic rounds on, the next one starts, but only when nobody
+-- rolled for this tier (or a higher one): a roll here means the lower tiers can't win
 function rolls.endRound()
   local r = rolls.current
   if not r or not r.round then return end
   local tier = r.round
   r.rounds[tier], r.round = "done", nil
-  if r.auto and not r.closed then
+  if r.auto and not r.closed and rolls.tierHasRolls(r, tier) then
+    r.auto, r.autoStopped = false, tier
+  elseif r.auto and not r.closed then
     local nxt = rolls.nextRound(r, tier)
     if nxt then rolls.startRound(nxt, true) return end
     r.auto = false

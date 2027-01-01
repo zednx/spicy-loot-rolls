@@ -5,7 +5,7 @@ local core = {}
 ns.core = core
 ns.test = ns.test or { active = false }
 
-core.VERSION = "0.2.1"
+core.VERSION = "0.2.2"
 core.PREFIX = "SLR"
 core.SEP = "~"
 core.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"

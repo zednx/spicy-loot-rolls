@@ -6,6 +6,13 @@ ns.patchNotes = notes
 
 notes.list = {
   {
+    version = "0.2.2",
+    new = {
+      { "Auto rounds", "The rounds stop at the first tier that gets rolls: someone rolled MS, so no OS round." },
+    },
+    fixed = {},
+  },
+  {
     version = "0.2.1",
     new = {
       { "Fanfare", "Someone rolls a 100 or a 1? A fanfare (or a sad trombone), a splash and a chat line." },

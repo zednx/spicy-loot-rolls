@@ -715,6 +715,55 @@ step("auto chat rounds, BIS mode off, and the snapshots everyone watches", funct
   rolls.cancel()
   runAll(4)
 
+  -- auto rounds stop at the first tier that gets rolls: Carl rolls in MS, so no OS round
+  rolls.addItem("item:19145", "added by hand")
+  rolls.start(#rolls.session().items)
+  r = rolls.current
+  core.receive("V!~Player-1-0000000B~0.1.0", "RAID", "Bob")
+  runTimers()
+  assert(r.auto and r.round == "BIS", "the rounds didn't start by themselves (2): " .. tostring(r.round))
+  rolls.endRound() -- nobody rolled BIS: MS follows
+  assert(r.auto and r.round == "MS", "MS didn't follow a BIS round with no rolls")
+  fire("CHAT_MSG_SYSTEM", "Carl rolls 45 (1-100)")
+  local w0 = #sentChat
+  rolls.endRound()
+  assert(not r.round and not r.auto and r.autoStopped == "MS", "the rounds went on after MS got rolls: " .. tostring(r.round))
+  for i = w0 + 1, #sentChat do assert(not sentChat[i].text:match("^Roll for OS"), "an OS round was called after MS rolls") end
+  ns.ui.open("control"); update("control", 1.2) -- the "Rounds stopped" note draws
+  rolls.startRound("OS") -- the leader can still start it by hand
+  assert(r.round == "OS" and not r.autoStopped, "couldn't start OS by hand after the stop")
+  rolls.cancel()
+  runAll(4)
+
+  -- a popup roll counts too: Bob picks BIS and rolls, so the BIS round is the last one
+  rolls.addItem("item:19145", "added by hand")
+  rolls.start(#rolls.session().items)
+  r = rolls.current
+  core.receive("V!~Player-1-0000000B~0.1.0", "RAID", "Bob")
+  runTimers()
+  assert(r.auto and r.round == "BIS", "the rounds didn't start by themselves (3): " .. tostring(r.round))
+  core.receive("A~Player-1-0000000B~" .. r.id .. "~BIS", "RAID", "Bob")
+  fire("CHAT_MSG_SYSTEM", "Bob rolls 12 (1-100)")
+  rolls.endRound()
+  assert(not r.round and r.autoStopped == "BIS", "the rounds went on after a BIS popup roll: " .. tostring(r.round))
+  rolls.cancel()
+  runAll(4)
+
+  -- a lower-tier popup roll doesn't stop a higher round from moving on: Bob rolls OS, BIS ends, MS follows
+  rolls.addItem("item:19145", "added by hand")
+  rolls.start(#rolls.session().items)
+  r = rolls.current
+  core.receive("V!~Player-1-0000000B~0.1.0", "RAID", "Bob")
+  runTimers()
+  core.receive("A~Player-1-0000000B~" .. r.id .. "~OS", "RAID", "Bob")
+  fire("CHAT_MSG_SYSTEM", "Bob rolls 70 (1-100)")
+  rolls.endRound()
+  assert(r.auto and r.round == "MS", "an OS roll stopped the rounds after BIS: " .. tostring(r.round))
+  rolls.endRound() -- nobody rolled MS: OS follows
+  assert(r.auto and r.round == "OS", "OS didn't follow an MS round with no rolls")
+  rolls.cancel()
+  runAll(4)
+
   -- BIS mode off: no BIS in the popup, the rounds or the answers
   rolls.setMod("bis", false)
   a0 = #sentAddon

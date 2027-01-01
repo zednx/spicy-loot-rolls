@@ -337,7 +337,10 @@ function build.control()
     end
     if r.auto then
       f.note:SetText(colored("Rounds run by themselves: ", "on") .. table.concat(rolls.roundOrder(r), ", then ")
-        .. ". End a round to go to the next one; start one yourself and they stop.")
+        .. ". A round with no rolls moves on to the next one; a round with rolls ends them. Start one yourself and they stop.")
+    elseif r.autoStopped and not r.round then
+      f.note:SetText(colored("Rounds stopped: ", "on") .. rules.TIER_LABEL[r.autoStopped]
+        .. " got rolls, so the lower rounds aren't needed. Start one yourself if you want it anyway.")
     elseif core.db.profile.autoRounds ~= false and #missing > 0 and next(r.rounds) == nil then
       f.note:SetText("The rounds start by themselves in a moment, once the addon check is in.")
     else

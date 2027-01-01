@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.2
+
+- **Chat rounds stop at the first tier that gets rolls:** with the rounds running by themselves, a round that gets any roll (in chat or from the popup, for that tier or a higher one) is the last one: someone rolled MS, so there's no OS round. A round with no rolls still moves on to the next. The leader's roll window says where they stopped, and you can still start a lower round by hand.
+
 ## v0.2.1
 
 - **Fanfare for 100s and 1s:** when someone rolls a 100 or a 1 during a roll, everyone with the addon gets a sound (a fanfare, or a sad trombone), a big splash and a chat line. The splash can be turned off on the Look page; the sounds are on the Sounds page.
